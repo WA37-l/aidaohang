@@ -39,6 +39,12 @@
 <script src="https://cdn.jsdelivr.net/npm/js-sha256@0.9.0/build/sha256.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+
 <style>
 :root{
   --bg:#f5f6fa; --card:#ffffff; --text:#1f2937; --sub:#6b7280;
@@ -400,7 +406,7 @@ const cats=[
    {n:'JSON 格式化',i:'brackets',d:'校验并美化 JSON',u:'#',action:'json'},
    {n:'时间戳转换',i:'clock',d:'时间与时间戳互转',u:'#',action:'time'},
    {n:'颜色选择器',i:'palette',d:'可视化选取颜色',u:'#',action:'color'},
-   {n:'随机数生成器',i:'dice-5',d:'生成随机数字',u:'#',action:'rand'},
+   {n:'随机数生成器',i:'dice-5',d:'���成随机数字',u:'#',action:'rand'},
    {n:'密码强度检测',i:'key',d:'检测密码强度',u:'#',action:'pwd'},
    {n:'字数统计',i:'hash',d:'统计字符与字数',u:'#',action:'count'},
    {n:'在线计算器',i:'calculator',d:'简单加减乘除',u:'#',action:'calc'},
@@ -769,7 +775,7 @@ function calc(){
 }
 
 function rmbToChinese(num){
- const digits=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'];
+ const digits=['零','��','贰','叁','肆','伍','陆','柒','捌','玖'];
  const units=['','拾','佰','仟','万','拾','佰','仟','亿'];
  const decimalUnits=['角','分'];
  
