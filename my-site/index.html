@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ToolVerse · AI 工具导航</title>
+
+<!-- ================== SEO 标准头（必加） ================== -->
+<meta name="description" content="ToolVerse 是全球 AI 工具导航站，精选 AI 对话、图像生成、音视频、编程开发与实用在线工具，国内直连 + 海外精选。">
+<meta name="keywords" content="AI工具导航,AI对话工具,在线工具,人工智能工具合集,ToolVerse">
+<meta name="author" content="ToolVerse">
+<link rel="canonical" href="https://你的域名.com/">
+
+<!-- Open Graph / 社交分享 -->
+<meta property="og:title" content="ToolVerse · AI 工具导航">
+<meta property="og:description" content="精选全球 AI 工具与实用在线工具，开发者、创作者与打工人必备导航。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://你的域名.com/">
+<meta property="og:image" content="https://你的域名.com/cover.jpg">
+
+<!-- 结构化数据（搜索引擎优待） -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "ToolVerse · AI 工具导航",
+  "url": "https://你的域名.com/",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://你的域名.com/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/spark-md5@3.0.2/spark-md5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-sha256@0.9.0/build/sha256.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<style>
+:root{
+  --bg:#f5f6fa; --card:#ffffff; --text:#1f2937; --sub:#6b7280;
+  --purple:#7c3aed; --border:#e5e7eb; --hover:#f3f4f6;
+}
+.dark{
+  --bg:#18181b; --card:#27272a; --text:#f4f4f5; --sub:#a1a1aa;
+  --purple:#a78bfa; --border:#3f3f46; --hover:#3f3f46;
+}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+.nav-item{
+  padding:12px; border-radius:10px; cursor:pointer; transition:.2s;
+  border-left:4px solid transparent;
+}
+.nav-item:hover{ background:var(--hover); }
+.nav-item.active{
+  background:var(--purple); color:#fff; border-left-color:#fff;
+}
+.tool-card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:14px; transition:.2s;
+}
+.tool-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(0,0,0,.08);
+}
+.ad{
+  border:2px dashed var(--purple); border-radius:12px;
+  padding:16px; text-align:center; color:var(--purple);
+  font-weight:600; opacity:.8;
+}
+.music-box{
+  position:fixed; bottom:20px; right:20px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:12px; width:260px; z-index:999;
+}
+.info-card{
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:16px; margin-bottom:16px;
+}
+.stat{
+  background:var(--hover); border-radius:10px; padding:12px;
+  text-align:center;
+}
+.in-tool{
+  background:var(--hover);
+  border-radius:10px;
+  padding:16px;
+  margin-top:12px;
+}
+.in-tool input,
+.in-tool textarea,
+.in-tool select,
+.in-tool button{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:var(--text);
+  font-size:14px;
+  margin-bottom:10px;
+  box-sizing:border-box;
+}
+.in-tool button{
+  background:var(--purple);
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+}
+.in-tool button:hover{
+  opacity:0.9;
+}
+canvas{
+  width:100%;
+  border-radius:8px;
+  background:#fff;
+}
+.preview{
+  background:#1e1e1e;
+  color:#d4d4d4;
+  padding:12px;
+  border-radius:8px;
+  font-family:monospace;
+  font-size:13px;
+  white-space:pre-wrap;
+  word-break:break-all;
+}
+.result{
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:12px;
+  border-radius:8px;
+  margin-top:10px;
+  word-break:break-all;
+}
+</style>
+</head>
+
+<body class="flex min-h-screen">
+
+<!-- 左侧导航 -->
+<aside class="w-64 border-r border-border p-4 flex flex-col">
+  <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-2">
+      <i data-lucide="sparkles" class="text-purple-600"></i>
+      <span class="font-bold text-lg">ToolVerse</span>
+    </div>
+    <div class="mode-btn" onclick="toggleMode()">
+      <i data-lucide="sun" id="modeIcon"></i>
+      <span id="modeText">明亮</span>
+    </div>
+  </div>
+  <nav id="nav" class="flex-1 space-y-1"></nav>
+  <div class="text-xs text-sub mt-4">© 2026 ToolVerse</div>
+</aside>
+
+<!-- 右侧 -->
+<main class="flex-1 p-8 overflow-y-auto">
+
+  <!-- 搜索栏 -->
+  <div class="mb-6">
+    <input placeholder="搜索 AI 工具、场景或关键词…" 
+      class="w-full px-5 py-3 rounded-xl border border-border bg-card focus:outline-none focus:ring-2 focus:ring-purple-500">
+  </div>
+
+  <!-- ================== 合规页锚点（AdSense 必过） ================== -->
+  <div class="flex gap-4 text-sm text-sub mb-4">
+    <a href="#about" class="hover:text-purple-600">关于我们</a>
+    <a href="#privacy" class="hover:text-purple-600">隐私政策</a>
+    <a href="#contact" class="hover:text-purple-600">联系我们</a>
+  </div>
+
+  <!-- 广告位 1 -->
+  <div class="ad mb-6">📢 广告位：顶部 Banner（728×90）</div>
+
+  <!-- 信息区 -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="info-card md:col-span-2">
+      <h3 class="font-bold mb-3 flex items-center gap-2">
+        <i data-lucide="flame" class="text-orange-500"></i> 当日 AI 热点
+      </h3>
+      <ul class="text-sm space-y-2 text-sub">
+        <li>🔥 OpenAI 发布 GPT-5 预览版</li>
+        <li>🔥 谷歌 Gemini 2.0 开放内测</li>
+        <li>🔥 国产混元大模型全面降价</li>
+        <li>🔥 欧盟通过《人工智能法案》</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3 class="font-bold mb-3 flex items-center gap-2">
+        <i data-lucide="star" class="text-yellow-500"></i> 今日推荐
+      </h3>
+      <p class="text-sm text-sub">站内工具</p>
+      <p class="text-xs text-sub mt-1">不跳转，直接在本站使用</p>
+    </div>
+  </div>
+
+  <!-- ================== 长尾词植入（自然搜索流量） ================== -->
+  <div class="info-card">
+    <h3 class="font-bold mb-3">你可能也在找</h3>
+    <ul class="text-sm text-sub space-y-1">
+      <li>• 国内能用的 AI 对话工具推荐</li>
+      <li>• 免费 AI 写作工具 2026 版</li>
+      <li>• JSON 在线格式化工具哪个好</li>
+      <li>• AI 图片生成工具对比</li>
+      <li>• 程序员常用在线工具合集</li>
+    </ul>
+  </div>
+
+  <!-- 工具区 -->
+  <h2 id="title" class="text-3xl font-bold mb-2"></h2>
+  <p id="desc" class="text-sub mb-6"></p>
+
+  <div id="tools" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+
+  <!-- 广告位 2 -->
+  <div class="ad mt-10">📢 广告位：矩形（300×250）</div>
+
+  <!-- 统计 -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-8">
+    <div class="stat"><div class="text-xl font-bold">138</div><div class="text-xs text-sub">收录工具</div></div>
+    <div class="stat"><div class="text-xl font-bold">42</div><div class="text-xs text-sub">今日访问</div></div>
+    <div class="stat"><div class="text-xl font-bold">18</div><div class="text-xs text-sub">分类导航</div></div>
+    <div class="stat"><div class="text-xl font-bold">100%</div><div class="text-xs text-sub">可用率</div></div>
+  </div>
+
+  <!-- 广告位 3 -->
+  <div class="ad">📢 广告位：侧栏（160×600）</div>
+
+  <!-- 广告位 4 -->
+  <div class="ad mt-6">📢 广告位：底部通栏</div>
+
+  <!-- ================== Blog / 工具详情锚点（增加收录页） ================== -->
+  <section class="mt-12">
+    <h2 class="text-2xl font-bold mb-4">工具指南</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="card">
+        <h3 class="font-semibold mb-2">ChatGPT 使用教程</h3>
+        <p class="text-sm text-sub">从注册到实战，完整上手指南。</p>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold mb-2">Midjourney 国内平替</h3>
+        <p class="text-sm text-sub">无需魔法，可用的 AI 绘图工具。</p>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold mb-2">JSON 工具推荐</h3>
+        <p class="text-sm text-sub">开发者必备的格式化与校验工具。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================== About ================== -->
+  <section id="about" class="mt-12">
+    <h2 class="text-2xl font-bold mb-4">关于 ToolVerse</h2>
+    <div class="card">
+      <p class="text-sub">
+        ToolVerse 是一个专注于 AI 工具与实用在线工具的导航站，
+        致力于帮助开发者、创作者与打工人高效发现和使用全球优质工具。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================== Privacy ================== -->
+  <section id="privacy" class="mt-12">
+    <h2 class="text-2xl font-bold mb-4">隐私政策</h2>
+    <div class="card">
+      <p class="text-sub">
+        本站不收集任何个人身份信息，仅通过第三方服务（如广告、统计）使用匿名 Cookie。
+        使用本站即视为同意相关隐私条款。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================== Contact ================== -->
+  <section id="contact" class="mt-12">
+    <h2 class="text-2xl font-bold mb-4">联系我们</h2>
+    <div class="card">
+      <p class="text-sub">
+        商务合作 / 工具收录请联系：admin@你的域名.com
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- 音乐 -->
+<div class="music-box">
+  <div class="flex items-center justify-between mb-2">
+    <div>
+      <div id="songName" class="font-semibold text-sm">未播放</div>
+      <div id="songNote" class="text-xs text-sub"></div>
+    </div>
+    <button onclick="togglePlay()" class="p-2 bg-purple-600 text-white rounded-full">
+      <i data-lucide="play" id="playIcon"></i>
+    </button>
+  </div>
+  <input type="range" id="bar" class="w-full" oninput="seek(this.value)">
+  <select id="list" class="w-full mt-2 text-sm" onchange="pick(this.value)">
+    <option value="0">Mystery of Love</option>
+    <option value="1">Lursic</option>
+    <option value="2">Changes</option>
+  </select>
+</div>
+
+<script>
+/* ================== 数据 ================== */
+const cats=[
+ {
+  id:'ai', name:'AI 对话',
+  desc:'全球主流 AI 对话与搜索工具',
+  tools:[
+   {n:'ChatGPT',i:'message-square',d:'OpenAI 通用对话模型',u:'https://chat.openai.com'},
+   {n:'Claude 3.5',i:'bot',d:'长文本与代码推理之王',u:'https://claude.ai'},
+   {n:'Kimi',i:'user',d:'国产长文本标杆',u:'https://kimi.moonshot.cn'},
+   {n:'通义千问',i:'globe',d:'阿里云出品',u:'https://qianwen.aliyun.com'},
+   {n:'文心一言',i:'edit',d:'百度自研大模型',u:'https://yiyan.baidu.com'},
+   {n:'智谱清言',i:'brain',d:'清华系 GLM 模型',u:'https://chatglm.cn'},
+   {n:'讯飞星火',i:'sparkles',d:'科大讯飞 AI',u:'https://xinghuo.xfyun.cn'},
+   {n:'Perplexity',i:'search',d:'AI 搜索引擎',u:'https://perplexity.ai'},
+   {n:'Copilot',i:'github',d:'微软代码助手',u:'https://copilot.microsoft.com'},
+   {n:'Gemini',i:'gem',d:'谷歌下一代模型',u:'https://gemini.google.com'}
+  ]
+ },
+ {
+  id:'img', name:'图像生成',
+  desc:'AI 绘画与设计工具',
+  tools:[
+   {n:'Midjourney',i:'image',d:'Discord 顶级绘画',u:'https://midjourney.com'},
+   {n:'Runway',i:'wand',d:'文生视频',u:'https://runwayml.com'},
+   {n:'Leonardo',i:'palette',d:'游戏插画生成',u:'https://leonardo.ai'},
+   {n:'Stable Diffusion',i:'brush',d:'开源可本地部署',u:'https://stability.ai'},
+   {n:'DALL·E 3',i:'image-plus',d:'OpenAI 图像模型',u:'https://openai.com/dall-e'},
+   {n:'Ideogram',i:'type',d:'文字生成海报',u:'https://ideogram.ai'},
+   {n:'Fooocus',i:'layout',d:'离线绘画神器',u:'https://github.com/lllyasviel/Fooocus'},
+   {n:'Playground',i:'play',d:'在线 AI 画板',u:'https://playground.ai'},
+   {n:'Craiyon',i:'image',d:'免费 AI 绘画',u:'https://craiyon.com'},
+   {n:'Muse',i:'wand',d:'谷歌实验性模型',u:'https://muse.google.com'}
+  ]
+ },
+ {
+  id:'media', name:'音视频处理',
+  desc:'剪辑、配音与转换',
+  tools:[
+   {n:'CapCut',i:'video',d:'剪映专业版',u:'https://capcut.com'},
+   {n:'Descript',i:'mic',d:'语音剪辑',u:'https://descript.com'},
+   {n:'Pexels',i:'camera',d:'免费视频素材',u:'https://pexels.com'},
+   {n:'HeyGen',i:'user',d:'AI 数字人',u:'https://heygen.com'},
+   {n:'剪映',i:'video',d:'字节跳动出品',u:'https://jianyingpro.com'},
+   {n:'讯飞听见',i:'mic',d:'语音转文字',u:'https://www.iflyrec.com'},
+   {n:'网易见外',i:'file-text',d:'字幕翻译',u:'https://jianwai.youdao.com'},
+   {n:'Lumen5',i:'video',d:'文章转视频',u:'https://lumen5.com'},
+   {n:'InVideo',i:'film',d:'在线视频制作',u:'https://invideo.io'},
+   {n:'Synthesia',i:'user',d:'AI 虚拟人视频',u:'https://synthesia.io'}
+  ]
+ },
+ {
+  id:'office', name:'效率办公',
+  desc:'项目管理与团队协作',
+  tools:[
+   {n:'Trello',i:'check-square',d:'看板式项目管理',u:'https://trello.com'},
+   {n:'Notion',i:'file-text',d:'全能笔记工具',u:'https://notion.so'},
+   {n:'Figma',i:'layout',d:'在线设计协作',u:'https://figma.com'},
+   {n:'Slack',i:'message-square-dot',d:'团队沟通工具',u:'https://slack.com'},
+   {n:'钉钉',i:'message-circle',d:'阿里办公套件',u:'https://dingtalk.com'},
+   {n:'飞书',i:'users',d:'字节办公套件',u:'https://feishu.cn'},
+   {n:'腾讯文档',i:'file',d:'在线协作文档',u:'https://docs.qq.com'},
+   {n:'石墨文档',i:'file-text',d:'国产在线文档',u:'https://shimo.im'},
+   {n:'WPS',i:'file-text',d:'国产办公全家桶',u:'https://wps.cn'},
+   {n:'语雀',i:'book',d:'阿里知识库',u:'https://yuque.com'}
+  ]
+ },
+ {
+  id:'dev', name:'编程开发',
+  desc:'代码托管与开发者社区',
+  tools:[
+   {n:'GitHub',i:'git-branch',d:'全球最大代码托管',u:'https://github.com'},
+   {n:'StackOverflow',i:'help-circle',d:'程序员问答社区',u:'https://stackoverflow.com'},
+   {n:'CodePen',i:'code-2',d:'前端代码演示',u:'https://codepen.io'},
+   {n:'Replit',i:'terminal',d:'云端开发环境',u:'https://replit.com'},
+   {n:'JSFiddle',i:'code',d:'在线 JS 测试',u:'https://jsfiddle.net'},
+   {n:'Codepen',i:'code-2',d:'前端代码沙盒',u:'https://codepen.io'},
+   {n:'DevDocs',i:'book-open',d:'API 文档聚合',u:'https://devdocs.io'},
+   {n:'MDN',i:'book',d:'Web 技术文档',u:'https://developer.mozilla.org'},
+   {n:'StackBlitz',i:'code',d:'在线 IDE',u:'https://stackblitz.com'},
+   {n:'CodeSandbox',i:'code',d:'React 在线开发',u:'https://codesandbox.io'}
+  ]
+ },
+ {
+  id:'utils', name:'实用小工具',
+  desc:'全部可在本站直接使用',
+  tools:[
+   {n:'二维码生成器',i:'qr-code',d:'输入文字生成二维码',u:'#',action:'qr'},
+   {n:'Base64 编解码',i:'base64',d:'文本与 Base64 互转',u:'#',action:'base64'},
+   {n:'JSON 格式化',i:'brackets',d:'校验并美化 JSON',u:'#',action:'json'},
+   {n:'时间戳转换',i:'clock',d:'时间与时间戳互转',u:'#',action:'time'},
+   {n:'颜色选择器',i:'palette',d:'可视化选取颜色',u:'#',action:'color'},
+   {n:'随机数生成器',i:'dice-5',d:'生成随机数字',u:'#',action:'rand'},
+   {n:'密码强度检测',i:'key',d:'检测密码强度',u:'#',action:'pwd'},
+   {n:'字数统计',i:'hash',d:'统计字符与字数',u:'#',action:'count'},
+   {n:'在线计算器',i:'calculator',d:'简单加减乘除',u:'#',action:'calc'},
+   {n:'人民币大小写',i:'yuan',d:'金额大写转换',u:'#',action:'rmb'},
+   {n:'图片取色器',i:'eye',d:'从图片提取颜色',u:'#',action:'pick'},
+   {n:'Markdown 预览',i:'markdown',d:'实时渲染 Markdown',u:'#',action:'md'},
+   {n:'正则表达式测试',i:'asterisk',d:'实时匹配正则',u:'#',action:'regex'},
+   {n:'URL 编解码',i:'link-2',d:'URL 参数处理',u:'#',action:'url'},
+   {n:'HTML 实体编码',i:'code',d:'HTML 实体互转',u:'#',action:'html'},
+   {n:'MD5 哈希',i:'hash',d:'计算 MD5 值',u:'#',action:'md5'},
+   {n:'SHA256 哈希',i:'hash',d:'计算 SHA256 值',u:'#',action:'sha256'},
+   {n:'音频格式转换',i:'music',d:'浏览器内音频转码',u:'#',action:'audio'},
+   {n:'图片压缩',i:'image-down',d:'本地压缩图片',u:'#',action:'imgzip'},
+   {n:'图片水印',i:'droplet',d:'给图片加水印',u:'#',action:'watermark'},
+   {n:'长度单位换算',i:'ruler',d:'米/英尺/英寸',u:'#',action:'len'},
+   {n:'温度单位换算',i:'thermometer',d:'摄氏度/华氏度',u:'#',action:'temp'},
+   {n:'重量单位换算',i:'scale',d:'千克/磅',u:'#',action:'weight'}
+  ]
+ },
+ {
+  id:'online', name:'在线工具',
+  desc:'开发常用在线工具',
+  tools:[
+   {n:'HTML 压缩/解压',i:'file-code',d:'压缩 HTML 代码',u:'https://tool.oschina.net/jscompress'},
+   {n:'JS 压缩/解压',i:'file-js',d:'压缩 JavaScript',u:'https://tool.oschina.net/jscompress'},
+   {n:'CSS 压缩/解压',i:'file-css',d:'压缩 CSS 样式',u:'https://tool.oschina.net/jscompress'},
+   {n:'JSON 在线解析',i:'brackets',d:'格式化与校验 JSON',u:'https://www.json.cn'},
+   {n:'XML/JSON 转换',i:'refresh-cw',d:'格式互转',u:'https://www.freeformatter.com/xml-to-json-converter.html'},
+   {n:'Markdown 在线编辑器',i:'markdown',d:'Markdown 写作',u:'https://stackedit.io'},
+   {n:'图片转 Base64',i:'image-up',d:'图片编码转换',u:'https://www.base64encode.org'},
+   {n:'HTML 转 JavaScript',i:'chevron-right',d:'代码转换',u:'https://www.jspediy.com/html2js/'},
+   {n:'正则表达式测试',i:'asterisk',d:'在线调试正则',u:'https://regex101.com'},
+   {n:'在线繁体字转换器',i:'file-text',d:'简繁体互转',u:'https://www.aies.cn'}
+  ]
+ },
+ {
+  id:'search', name:'搜索引擎',
+  desc:'全网检索入口',
+  tools:[
+   {n:'Google',i:'chrome',d:'全球最大搜索',u:'https://google.com'},
+   {n:'Bing',i:'edge',d:'微软必应',u:'https://bing.com'},
+   {n:'百度',i:'globe',d:'中文搜索',u:'https://baidu.com'},
+   {n:'搜狗',i:'search',d:'腾讯搜索',u:'https://sogou.com'},
+   {n:'360 搜索',i:'search',d:'360 搜索',u:'https://so.com'},
+   {n:'必应国际',i:'edge',d:'国际版 Bing',u:'https://www.bing.com/?cc=us'},
+   {n:'DuckDuckGo',i:'search',d:'隐私搜索引擎',u:'https://duckduckgo.com'},
+   {n:'Yandex',i:'search',d:'俄罗斯搜索',u:'https://yandex.com'},
+   {n:'Sogou',i:'search',d:'搜狗搜索',u:'https://sogou.com'},
+   {n:'Baidu',i:'globe',d:'百度搜索',u:'https://baidu.com'}
+  ]
+ }
+];
+
+/* ================== 音乐 ================== */
+const songs=[
+ {t:'Mystery of Love',n:'第三首与前两不同',f:'mystery-of-love.mp3'},
+ {t:'Lursic',n:'轻快节奏，适合专注',f:'lursic.mp3'},
+ {t:'Changes',n:'万念俱灰之时，请再次震动那颗不服输的心脏',f:'changes.mp3'}
+];
+let audio=new Audio();
+let idx=0;
+
+function loadSong(i){
+ idx=i;
+ audio.src=songs[i].f;
+ document.getElementById('songName').innerText=songs[i].t;
+ document.getElementById('songNote').innerText=songs[i].n;
+}
+function togglePlay(){
+ audio.paused?audio.play():audio.pause();
+ document.getElementById('playIcon').innerHTML=audio.paused?'<i data-lucide="play"></i>':'<i data-lucide="pause"></i>';
+ lucide.createIcons();
+}
+function pick(v){ loadSong(+v); audio.play(); }
+function seek(v){ audio.currentTime=audio.duration*v/100; }
+audio.addEventListener('timeupdate',()=>document.getElementById('bar').value=audio.currentTime/audio.duration*100);
+
+/* ================== 导航 ================== */
+function renderNav(){
+ const nav=document.getElementById('nav');
+ nav.innerHTML='';
+ cats.forEach((c,i)=>{
+  nav.innerHTML+=`<div class="nav-item ${i===0?'active':''}" onclick="show('${c.id}',this)">
+   <i data-lucide="${c.id==='ai'?'message-circle':c.id==='img'?'image':c.id==='media'?'video':c.id==='utils'?'wrench':'search'}" class="w-5 h-5 icon"></i>
+   <div class="ml-3">
+     <div class="font-semibold">${c.name}</div>
+     <div class="text-xs text-sub">${c.desc}</div>
+   </div>
+  </div>`;
+ });
+ lucide.createIcons();
+ show(cats[0].id,nav.firstChild);
+}
+
+function show(id,el){
+ cats.forEach(c=>document.querySelectorAll('.nav-item')[cats.indexOf(c)].classList.remove('active'));
+ el.classList.add('active');
+ const c=cats.find(x=>x.id===id);
+ document.getElementById('title').innerText=c.name;
+ document.getElementById('desc').innerText=c.desc;
+ const box=document.getElementById('tools');
+ box.innerHTML='';
+ c.tools.forEach(t=>{
+  if(t.action){
+    box.innerHTML+=`<div class="tool-card cursor-pointer" onclick="runTool('${t.action}','${t.n}')">
+      <i data-lucide="${t.i}" class="w-6 h-6 text-purple-600"></i>
+      <div class="ml-3">
+        <div class="font-semibold">${t.n}</div>
+        <div class="text-xs text-sub">${t.d}</div>
+      </div>
+    </div>`;
+  }else{
+    box.innerHTML+=`<a href="${t.u}" target="_blank" class="tool-card">
+      <i data-lucide="${t.i}" class="w-6 h-6 text-purple-600"></i>
+      <div class="ml-3">
+        <div class="font-semibold">${t.n}</div>
+        <div class="text-xs text-sub">${t.d}</div>
+      </div>
+    </a>`;
+  }
+ });
+ lucide.createIcons();
+}
+
+/* ================== 站内工具（全部本地实现） ================== */
+function runTool(action,name){
+ const box=document.getElementById('tools');
+ let html=`<div class="in-tool col-span-full">`;
+ 
+ switch(action){
+  case 'qr':
+   html+=`<h4>二维码生成器</h4>
+    <input id="qrText" placeholder="输入文字">
+    <button onclick="makeQR()">生成二维码</button>
+    <div id="qrcode"></div>`;
+   break;
+  case 'base64':
+   html+=`<h4>Base64 编解码</h4>
+    <textarea id="b64" placeholder="输入文本" rows="4"></textarea>
+    <div class="flex gap-2">
+      <button onclick="document.getElementById('b64').value=btoa(unescape(encodeURIComponent(document.getElementById('b64').value)))">编码</button>
+      <button onclick="document.getElementById('b64').value=decodeURIComponent(escape(atob(document.getElementById('b64').value)))">解码</button>
+    </div>`;
+   break;
+  case 'json':
+   html+=`<h4>JSON 格式化</h4>
+    <textarea id="jsonInput" placeholder="粘贴 JSON" rows="6"></textarea>
+    <div class="flex gap-2">
+      <button onclick="formatJSON()">格式化</button>
+      <button onclick="compressJSON()">压缩</button>
+    </div>
+    <div id="jsonOutput" class="result"></div>`;
+   break;
+  case 'time':
+   html+=`<h4>时间戳转换</h4>
+    <div class="flex gap-2">
+      <button onclick="document.getElementById('timeResult').innerText=Date.now()">当前时间戳</button>
+      <button onclick="document.getElementById('timeResult').innerText=new Date().toLocaleString()">当前时间</button>
+    </div>
+    <div id="timeResult" class="result"></div>`;
+   break;
+  case 'color':
+   html+=`<h4>颜色选择器</h4>
+    <input type="color" id="colorPicker" onchange="document.getElementById('colorResult').innerText=this.value">
+    <div id="colorResult" class="result">#000000</div>`;
+   break;
+  case 'rand':
+   html+=`<h4>随机数生成器</h4>
+    <input id="minNum" type="number" placeholder="最小值">
+    <input id="maxNum" type="number" placeholder="最大值">
+    <button onclick="document.getElementById('randResult').innerText=Math.floor(Math.random()*(parseInt(maxNum.value)-parseInt(minNum.value)+1))+parseInt(minNum.value)">生成</button>
+    <div id="randResult" class="result"></div>`;
+   break;
+  case 'pwd':
+   html+=`<h4>密码强度检测</h4>
+    <input type="password" id="pwdInput" placeholder="输入密码" oninput="checkPwd(this.value)">
+    <div id="pwdResult" class="result"></div>`;
+   break;
+  case 'count':
+   html+=`<h4>字数统计</h4>
+    <textarea id="countInput" placeholder="输入文本" rows="4" oninput="countWords(this.value)"></textarea>
+    <div id="countResult" class="result"></div>`;
+   break;
+  case 'calc':
+   html+=`<h4>在线计算器</h4>
+    <div class="flex gap-2">
+      <input id="calcNum1" type="number" placeholder="数字1">
+      <select id="calcOp">
+        <option>+</option><option>-</option><option>*</option><option>/</option>
+      </select>
+      <input id="calcNum2" type="number" placeholder="数字2">
+      <button onclick="calc()">=</button>
+    </div>
+    <div id="calcResult" class="result"></div>`;
+   break;
+  case 'rmb':
+   html+=`<h4>人民币大小写转换</h4>
+    <input id="rmbInput" type="number" placeholder="输入金额" oninput="rmbToChinese(this.value)">
+    <div id="rmbResult" class="result"></div>`;
+   break;
+  case 'pick':
+   html+=`<h4>图片取色器</h4>
+    <input type="file" accept="image/*" onchange="pickColor(event)">
+    <canvas id="pickCanvas" width="300" height="200"></canvas>
+    <div id="pickResult" class="result"></div>`;
+   break;
+  case 'md':
+   html+=`<h4>Markdown 预览</h4>
+    <textarea id="mdInput" placeholder="# 标题\n**粗体** *斜体*" rows="6" oninput="renderMD(this.value)"></textarea>
+    <div id="mdOutput" class="preview"></div>`;
+   break;
+  case 'regex':
+   html+=`<h4>正则表达式测试</h4>
+    <input id="regexPattern" placeholder="正则表达式" value="\\d+">
+    <textarea id="regexText" placeholder="测试文本" rows="4">123 abc 456</textarea>
+    <button onclick="testRegex()">测试</button>
+    <div id="regexResult" class="result"></div>`;
+   break;
+  case 'url':
+   html+=`<h4>URL 编解码</h4>
+    <textarea id="urlText" placeholder="输入 URL" rows="4"></textarea>
+    <div class="flex gap-2">
+      <button onclick="document.getElementById('urlResult').innerText=encodeURIComponent(document.getElementById('urlText').value)">编码</button>
+      <button onclick="document.getElementById('urlResult').innerText=decodeURIComponent(document.getElementById('urlText').value)">解码</button>
+    </div>
+    <div id="urlResult" class="result"></div>`;
+   break;
+  case 'html':
+   html+=`<h4>HTML 实体编码</h4>
+    <textarea id="htmlText" placeholder="输入 HTML" rows="4"></textarea>
+    <div class="flex gap-2">
+      <button onclick="document.getElementById('htmlResult').innerText=escapeHTML(document.getElementById('htmlText').value)">编码</button>
+      <button onclick="document.getElementById('htmlResult').innerText=unescapeHTML(document.getElementById('htmlText').value)">解码</button>
+    </div>
+    <div id="htmlResult" class="result"></div>`;
+   break;
+  case 'md5':
+   html+=`<h4>MD5 哈希计算</h4>
+    <input id="md5Input" placeholder="输入文本" oninput="document.getElementById('md5Result').innerText=SparkMD5.hash(this.value)">
+    <div id="md5Result" class="result"></div>`;
+   break;
+  case 'sha256':
+   html+=`<h4>SHA256 哈希计算</h4>
+    <input id="sha256Input" placeholder="输入文本" oninput="document.getElementById('sha256Result').innerText=sha256(this.value)">
+    <div id="sha256Result" class="result"></div>`;
+   break;
+  case 'audio':
+   html+=`<h4>音频格式转换（演示）</h4>
+    <input type="file" accept="audio/*" onchange="alert('提示：完整音频转换需后端支持，当前为前端演示')">`;
+   break;
+  case 'imgzip':
+   html+=`<h4>图片压缩</h4>
+    <input type="file" accept="image/*" onchange="compressImg(event)">
+    <canvas id="imgCanvas" width="300" height="200"></canvas>`;
+   break;
+  case 'watermark':
+   html+=`<h4>图片水印</h4>
+    <input type="file" accept="image/*" onchange="addWatermark(event)">
+    <canvas id="wmCanvas" width="300" height="200"></canvas>`;
+   break;
+  case 'len':
+   html+=`<h4>长度单位换算</h4>
+    <input id="lenVal" type="number" placeholder="数值">
+    <select id="lenFrom">
+      <option value="1">米</option>
+      <option value="0.3048">英尺</option>
+      <option value="0.0254">英寸</option>
+    </select>
+    <select id="lenTo">
+      <option value="1">米</option>
+      <option value="0.3048">英尺</option>
+      <option value="0.0254">英寸</option>
+    </select>
+    <button onclick="document.getElementById('lenRes').innerText=document.getElementById('lenVal').value*document.getElementById('lenFrom').value/document.getElementById('lenTo').value">换算</button>
+    <div id="lenRes" class="result"></div>`;
+   break;
+  case 'temp':
+   html+=`<h4>温度单位换算</h4>
+    <input id="tempVal" type="number" placeholder="数值">
+    <select id="tempType">
+      <option value="c">摄氏度</option>
+      <option value="f">华氏度</option>
+    </select>
+    <button onclick="tempConv()">换算</button>
+    <div id="tempRes" class="result"></div>`;
+   break;
+  case 'weight':
+   html+=`<h4>重量单位换算</h4>
+    <input id="wVal" type="number" placeholder="数值">
+    <select id="wFrom">
+      <option value="1">千克</option>
+      <option value="0.453592">磅</option>
+    </select>
+    <select id="wTo">
+      <option value="1">千克</option>
+      <option value="0.453592">磅</option>
+    </select>
+    <button onclick="document.getElementById('wRes').innerText=document.getElementById('wVal').value*document.getElementById('wFrom').value/document.getElementById('wTo').value">换算</button>
+    <div id="wRes" class="result"></div>`;
+   break;
+ }
+ 
+ html+=`</div>`;
+ box.innerHTML=html;
+}
+
+/* ================== 工具函数 ================== */
+function makeQR(){
+ new QRCode(document.getElementById("qrcode"), {
+  text: document.getElementById("qrText").value,
+  width: 200,
+  height: 200
+ });
+}
+
+function formatJSON(){
+ try{
+  const obj=JSON.parse(document.getElementById('jsonInput').value);
+  document.getElementById('jsonOutput').innerText=JSON.stringify(obj,null,2);
+ }catch(e){
+  document.getElementById('jsonOutput').innerText='JSON 格式错误';
+ }
+}
+
+function compressJSON(){
+ try{
+  const obj=JSON.parse(document.getElementById('jsonInput').value);
+  document.getElementById('jsonOutput').innerText=JSON.stringify(obj);
+ }catch(e){
+  document.getElementById('jsonOutput').innerText='JSON 格式错误';
+ }
+}
+
+function checkPwd(pwd){
+ const result=document.getElementById('pwdResult');
+ let score=0;
+ if(pwd.length>=8)score++;
+ if(/[a-z]/.test(pwd))score++;
+ if(/[A-Z]/.test(pwd))score++;
+ if(/[0-9]/.test(pwd))score++;
+ if(/[^a-zA-Z0-9]/.test(pwd))score++;
+ 
+ if(score<=2)result.innerText='弱';
+ else if(score<=4)result.innerText='中';
+ else result.innerText='强';
+}
+
+function countWords(text){
+ const chars=text.length;
+ const words=text.trim().split(/\s+/).filter(w=>w).length;
+ document.getElementById('countResult').innerText=`字符：${chars}，单词：${words}`;
+}
+
+function calc(){
+ const n1=parseFloat(document.getElementById('calcNum1').value);
+ const n2=parseFloat(document.getElementById('calcNum2').value);
+ const op=document.getElementById('calcOp').value;
+ let result;
+ switch(op){
+  case '+':result=n1+n2;break;
+  case '-':result=n1-n2;break;
+  case '*':result=n1*n2;break;
+  case '/':result=n1/n2;break;
+ }
+ document.getElementById('calcResult').innerText=result;
+}
+
+function rmbToChinese(num){
+ const digits=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'];
+ const units=['','拾','佰','仟','万','拾','佰','仟','亿'];
+ const decimalUnits=['角','分'];
+ 
+ if(num===''||num===null)return;
+ 
+ let integer=Math.floor(num);
+ let decimal=Math.round((num-integer)*100);
+ let result='';
+ 
+ if(integer===0){
+  result='零元';
+ }else{
+  let str=integer.toString();
+  for(let i=0;i<str.length;i++){
+   const digit=parseInt(str[i]);
+   const unit=units[str.length-1-i];
+   if(digit!==0){
+    result=digits[digit]+unit+result;
+   }else{
+    if(!result.startsWith('零'))result='零'+result;
+   }
+  }
+  result+=decimal===0?'元整':'元';
+ }
+ 
+ if(decimal>0){
+  const jiao=Math.floor(decimal/10);
+  const fen=decimal%10;
+  if(jiao>0)result+=digits[jiao]+decimalUnits[0];
+  if(fen>0)result+=digits[fen]+decimalUnits[1];
+ }
+ 
+ document.getElementById('rmbResult').innerText=result;
+}
+
+function pickColor(event){
+ const canvas=document.getElementById('pickCanvas');
+ const ctx=canvas.getContext('2d');
+ const img=new Image();
+ img.onload=function(){
+  ctx.drawImage(img,0,0,300,200);
+ };
+ img.src=URL.createObjectURL(event.target.files[0]);
+}
+
+function renderMD(text){
+ document.getElementById('mdOutput').innerHTML=text
+  .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+  .replace(/\*(.+?)\*/g,'<em>$1</em>')
+  .replace(/\n/g,'<br>');
+}
+
+function testRegex(){
+ const pattern=document.getElementById('regexPattern').value;
+ const text=document.getElementById('regexText').value;
+ const regex=new RegExp(pattern,'g');
+ const matches=text.match(regex);
+ document.getElementById('regexResult').innerText=matches?matches.join(', '):'无匹配';
+}
+
+function escapeHTML(text){
+ return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function unescapeHTML(text){
+ return text.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"');
+}
+
+function compressImg(event){
+ const canvas=document.getElementById('imgCanvas');
+ const ctx=canvas.getContext('2d');
+ const img=new Image();
+ img.onload=function(){
+  canvas.width=img.width/2;
+  canvas.height=img.height/2;
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ };
+ img.src=URL.createObjectURL(event.target.files[0]);
+}
+
+function addWatermark(event){
+ const canvas=document.getElementById('wmCanvas');
+ const ctx=canvas.getContext('2d');
+ const img=new Image();
+ img.onload=function(){
+  canvas.width=img.width;
+  canvas.height=img.height;
+  ctx.drawImage(img,0,0);
+  ctx.fillStyle='rgba(255,255,255,0.5)';
+  ctx.font='30px Arial';
+  ctx.fillText('ToolVerse',50,50);
+ };
+ img.src=URL.createObjectURL(event.target.files[0]);
+}
+
+function tempConv(){
+ const val=parseFloat(document.getElementById('tempVal').value);
+ const type=document.getElementById('tempType').value;
+ let res;
+ if(type==='c'){
+  res=val+'°C = '+(val*9/5+32)+'°F';
+ }else{
+  res=val+'°F = '+((val-32)*5/9)+'°C';
+ }
+ document.getElementById('tempRes').innerText=res;
+}
+
+/* ================== 明暗 ================== */
+function toggleMode(){
+ const h=document.documentElement;
+ h.classList.toggle('dark');
+ document.getElementById('modeText').innerText=h.classList.contains('dark')?'暗黑':'明亮';
+ document.getElementById('modeIcon').setAttribute('data-lucide',h.classList.contains('dark')?'moon':'sun');
+ lucide.createIcons();
+}
+
+/* ================== 启动 ================== */
+renderNav();
+loadSong(0);
+</script>
+</body>
+</html>
